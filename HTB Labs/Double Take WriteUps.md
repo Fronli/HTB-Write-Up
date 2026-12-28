@@ -106,3 +106,4 @@ maka proses deploy tersebut akan menimpa binary "xz" yang asli dan diganti denga
 Langkah terakhir adalah mentrigger binary "xz" yang dimodifikasi dengan cara deploy file .tar.xz maka reverse shell akan dijalankan dan kita mendapat root host access!
 
 ![[Pasted image 20261228215340.png]]
+
