@@ -9,13 +9,13 @@ Lakukan enumerasi port scanning terlebih dahulu,
 gunakan '-Pn' untuk mendisable echo icmp default dari nmap, '-n' untuk disable dns lookup, dan '--disable-arp-ping' untuk mendisable arp ping. Sehingga pencarian service/open port menjadi lebih cepat
 
 Hasil didapatkan sebagai berikut:
-![[Pasted image 20261228150230.png]]
+![](<Pasted image 20261228150230.png>)
 terdapat port 22 (ssh), dan port 80 (http) yang terbuka, lalu lanjutkan scanning terhadap kedua port tersebut!
 
 `sudo nmap 10.129.84.2 -p 22,80 -sCV -Pn -n --disable-arp-ping -oN service_scan`
 
 dan diperolah hasil ini:
-![[Pasted image 20261228150424.png]]
+![](<Pasted image 20261228150424.png>)
 **SSH: OpenSSH 10.6**
 **Server : Nginx**
 **HTTP Auth: Zentara** (aritnya web perlu login)
@@ -32,11 +32,11 @@ CVE-2026-123158 memiliki celah pada library cryptography "musl libc" di fungsi c
 ***terdapat syarat untuk vulnerable ini yaitu, versi dibawah 10.6p2, no PAM, dan menggunakan library musl libc (umumnya alpine linux)***
 
 
-![[Pasted image 20261228152456.png]]
+![](<Pasted image 20261228152456.png>)
 Kita mencoba untuk masuk ke "root" user namun tidak bisa, dimana kita memasukkan input 'A' sebanyak 257 kali namun tidak bisa
 
 Kemudian kita akan mencoba untuk user "alpine", karena biasanya yang terkena vulnerability ini adalah alpine linux, meskipun di fingerprint Nmap pertama terlihat "Ubuntu" tapi itu masih belum fix. Setelah mencoba didapatkan hasil seperti ini:
-![[Pasted image 20261228152711.png]]
+![](<Pasted image 20261228152711.png>)
 Kita berhaisl untuk login dengan user "alpine" dan mulai dari sini kita bisa melakukan enumerasi lebih lanjut seperti mencari kredensial user, file-file penting, atau privesc lebih lanjut.
 
 
@@ -44,7 +44,7 @@ Kita berhaisl untuk login dengan user "alpine" dan mulai dari sini kita bisa mel
 Saat melakukan cek pada user apa saja yang ada di server ini pada file "/etc/passwd", terdapat bebrapa akun yaitu "root", "guest", "nobody", "alpine", dan"bob". Dimana hal ini bisa menjadi kandidat kredensial yang penting untuk login ke browser ataupun saat login ke akun lain nanti.
 
 Setelah mencari terdapat file "zentara.default" yang berisi beberapa informasi penting seperti "ecryptedPassword:..." sebagai berikut:
-![[Pasted image 20261228161302.png]]
+![](<Pasted image 20261228161302.png>)
 Dimana encrypted password merupakan salah satu petunjuk kredensial yang dapat digunakan, namun passwordnya sudah di ubah dengan base64, terlihat dari signature bagian ujung yang biasanya di base64 "...sZQ\==", sehingga kita bisa coba mendecode dan didapatkan hasil berikut:
 
 `echo "Q29ycmVjdEhvcnNlQmF0dGVyeVN0YXBsZQ==" | base64 -d`
@@ -52,7 +52,7 @@ Dimana encrypted password merupakan salah satu petunjuk kredensial yang dapat di
 
 Dimana password yang didapatkan adalah "CorrectHorseBatteryStaple". Hal yang sama kita lakukan juga untuk "username", dan didapatkan usernamenya adalah "bob", sehingga kita bisa coba untuk login melalui SSH dengan username bob dan password tersebut.
 
-![[Pasted image 20261228163012.png|392]]
+![](<Pasted image 20261228163012.png>)
 Didapatkan flag "user.txt".
 
 
@@ -87,7 +87,7 @@ Vulnerability ini ada pada docker engine yang salah menggunakan binary "xz" untu
 
 
 Kemudian kita dapat menulis reverse shell + escape container di C
-![[Pasted image 20261228212908.png]]
+![](<Pasted image 20261228212908.png>)
 - mount(): untuk memount proc dari root host ke root container
 - chroot(): untuk mengubah root dari "/proc/1/root" menjadi "/" alias root host aslinya
 - execl(): mengeksekusi command reverse shell 
@@ -105,5 +105,5 @@ maka proses deploy tersebut akan menimpa binary "xz" yang asli dan diganti denga
 
 Langkah terakhir adalah mentrigger binary "xz" yang dimodifikasi dengan cara deploy file .tar.xz maka reverse shell akan dijalankan dan kita mendapat root host access!
 
-![[Pasted image 20261228215340.png]]
+![](<Pasted image 20261228215340.png>)
 
